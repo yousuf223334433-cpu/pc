@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Police Clearance Certificate - Bangladesh</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="wood-background">
+        <div class="main-wrapper">
+            <header>
+                <div class="header-inner">
+                    <img src="header_logo.png" alt="Police Clearance Logo" class="main-logo">
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="#">Apply</a></li>
+                        <li><a href="#">My Account</a></li>
+                        <li><a href="#">Contact us</a></li>
+                    </ul>
+                </nav>
+            </header>
+
+            <main>
+                <div class="paper-container" id="certificate-content">
+                    <div class="seal-container">
+                        <img src="gov_seal.png" alt="Gov Seal" class="gov-seal">
+                    </div>
+
+                    <h1 class="gov-title">GOVERNMENT OF THE PEOPLE'S REPUBLIC OF BANGLADESH</h1>
+
+                    <div class="station-details">
+                        <p id="display-station-name">Shahjahanpur Police Station</p>
+                        <p id="display-police-unit">Dhaka Metropolitan Police, Dhaka</p>
+                    </div>
+
+                    <div class="ref-date-row">
+                        <div class="qr-box">
+                            <img id="display-qr" src="" alt="QR" class="qr-img">
+                            <span class="ref-no">Ref No. <span id="display-ref-no">1CE9C97</span></span>
+                        </div>
+                        <div class="date-box">
+                            <span>Dated: <span id="display-cert-date">04-FEB-2025</span></span>
+                        </div>
+                    </div>
+
+                    <h2 class="document-title">POLICE CLEARANCE CERTIFICATE</h2>
+
+                    <div class="document-body">
+                        <p>
+                            The character and antecedents of <span class="bold" id="display-full-name">MD MAHBUBUL ALAM</span> son/daughter of <span class="bold" id="display-guardian-name">ABDUL MALEK</span>
+                            House: <span class="bold" id="display-house">207</span>, Village/ Area: <span class="bold" id="display-village">NORTH SHAHJAHANPUR</span>, P/O: <span class="bold" id="display-po">SHANTINAGAR</span>, Post Code:
+                            <span class="bold" id="display-post-code">1217</span>, P/S: <span class="bold" id="display-ps">Shahjahanpur</span>, District: <span class="bold" id="display-district">Dhaka Metropolitan Police, Dhaka</span> holder of
+                            Bangladesh International Passport No. <span class="bold" id="display-passport-no">A15249540</span> Issued at <span class="bold" id="display-passport-place">DHAKA</span> on <span class="bold" id="display-passport-date">04-APR-24</span> have
+                            been verified and there is no adverse information against him/her on record.
+                        </p>
+                        <p>
+                            This certificate is issued in pursuance of Ministry of Home Affairs Memo No. Nirdesh-2/75-Pt. 2152-Bohi(1), dated the 19th May, 1977.
+                        </p>
+                    </div>
+
+                    <div class="signature-row">
+                        <div class="sig-item">Counter Signature</div>
+                        <div class="sig-item">Seal.</div>
+                        <div class="sig-item office-in-charge">
+                            <p>Officer-in-Charge.</p>
+                            <p id="display-footer-station">Shahjahanpur Police Station.</p>
+                        </div>
+                    </div>
+
+                    <div class="digital-copy-note">
+                        This is a digital copy of the unsigned certificate issued by Bangladesh Police Online Police Clearance Management System. The printed original must contain seal and signature of the designated officials.
+                    </div>
+                </div>
+            </main>
+
+            <footer>
+                <p>Copyright © 2016-2026 all rights reserved by <a href="#">Bangladesh Police</a> & <a href="#">a2i</a>. Maintained by <a href="#">Perky Rabbit Corporation Ltd.</a></p>
+            </footer>
+        </div>
+
+        <div class="accessibility-floating">
+            <span class="accessibility-icon"></span>
+        </div>
+
+        <div class="chat-widget">
+            <div class="chat-bubble"><span>👋 Chat with us</span></div>
+            <div class="chat-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="white">
+                    <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        window.onload = function() {
+            const tokenId = getParam('token');
+            let p = null;
+
+            const profiles = JSON.parse(localStorage.getItem('policeProfiles')) || [];
+
+            if (tokenId) {
+                // Find profile by token / refNo
+                p = profiles.find(item => item.refNo === tokenId);
+            } else if (profiles.length > 0) {
+                // Default to first profile if no token provided
+                p = profiles[0];
+            }
+
+            if (p) {
+                const data = {
+                    'full-name': p.fullName, 'guardian-name': p.guardianName, 'house': p.house,
+                    'village': p.village, 'po': p.po, 'post-code': p.postCode,
+                    'ps': p.ps, 'district': p.district, 'passport-no': p.passportNo,
+                    'passport-place': p.passportPlace, 'passport-date': p.passportDate,
+                    'station-name': p.stationName, 'police-unit': p.district,
+                    'ref-no': p.refNo, 'cert-date': p.certDate, 'footer-station': p.ps + ' Police Station.'
+                };
+
+                for (const key in data) {
+                    if (data[key]) {
+                        const el = document.getElementById('display-' + key);
+                        if (el) el.innerText = data[key];
+                    }
+                }
+
+                // Generate QR linking to exact requested format
+                const domain = window.location.origin + window.location.pathname.replace('index.html', '');
+                const targetLink = `${domain}f?p=500:50:::NO::P50_TOKEN_ID:${p.refNo}`;
+
+                const qrImg = document.getElementById('display-qr');
+                qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(targetLink)}`;
+            }
+        };
+    </script>
+</body>
+</html>

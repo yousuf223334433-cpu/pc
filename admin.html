@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Police Clearance System</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f2f5; margin: 0; padding: 20px; }
+        .container { max-width: 1100px; margin: 0 auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { color: #164778; text-align: center; }
+
+        /* Login Section */
+        #login-section { display: flex; flex-direction: column; max-width: 400px; margin: 100px auto; text-align: center; background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        label { font-weight: bold; font-size: 14px; margin-bottom: 5px; display: block; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+
+        /* Dashboard Section */
+        #dashboard-section { display: none; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .tab-btn { padding: 10px 20px; cursor: pointer; border: none; background: #eee; border-radius: 5px; font-weight: bold; }
+        .tab-btn.active { background: #164778; color: white; }
+
+        .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-primary { background: #164778; color: white; }
+        .btn-danger { background: #d32f2f; color: white; }
+        .btn-edit { background: #fbc02d; color: #333; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; }
+        th { background: #f8f9fa; color: #555; }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; overflow-y: auto; }
+        .modal-content { background: white; width: 90%; max-width: 800px; margin: 50px auto; padding: 30px; border-radius: 10px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .section-title { grid-column: span 2; border-bottom: 2px solid #eee; padding-bottom: 5px; margin-top: 15px; color: #555; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <!-- Login Section -->
+    <div id="login-section">
+        <h1>Admin Login</h1>
+        <div class="form-group">
+            <label>User ID</label>
+            <input type="text" id="userid" placeholder="Enter ID">
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter Password">
+        </div>
+        <button class="btn btn-primary" onclick="checkLogin()">Login</button>
+        <p id="login-error" style="color:red; display:none; margin-top:10px;">Invalid ID or Password!</p>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="dashboard-section" class="container">
+        <div class="tabs">
+            <div class="tab-btn active" onclick="switchTab('profiles')">Profiles</div>
+            <div class="tab-btn" onclick="switchTab('settings')">Admin Settings</div>
+            <button class="btn btn-danger" style="margin-left:auto" onclick="logout()">Logout</button>
+        </div>
+
+        <div id="profiles-tab">
+            <div class="header-actions">
+                <h1>Manage Certificates</h1>
+                <button class="btn btn-primary" onclick="openModal('add')">Create New Profile</button>
+            </div>
+            <table id="profile-table">
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Token (Ref No)</th>
+                        <th>Name</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="profile-list"></tbody>
+            </table>
+        </div>
+
+        <div id="settings-tab" style="display:none; max-width: 500px; margin: 0 auto;">
+            <h1>Admin Credentials</h1>
+            <div class="form-group">
+                <label>Change Admin User ID</label>
+                <input type="text" id="new-admin-id" placeholder="New ID">
+            </div>
+            <div class="form-group">
+                <label>Change Admin Password</label>
+                <input type="password" id="new-admin-pass" placeholder="New Password">
+            </div>
+            <button class="btn btn-primary" onclick="saveAdminSettings()">Update Admin Access</button>
+            <p id="settings-msg" style="color:green; display:none; margin-top:10px;">Settings updated successfully!</p>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modal-title">Add New Profile</h2>
+            <form id="profile-form">
+                <input type="hidden" id="edit-index">
+                <div class="grid">
+                    <div class="section-title">System Identification</div>
+                    <div class="form-group"><label>User ID (Manual)</label><input type="text" id="profile-user-id" placeholder="e.g. mahbub_77" required></div>
+                    <div class="form-group"><label>Token ID (Auto-Generated)</label><input type="text" id="ref-no" readonly style="background:#f9f9f9"></div>
+
+                    <div class="section-title">Person Details</div>
+                    <div class="form-group"><label>Full Name</label><input type="text" id="full-name" required></div>
+                    <div class="form-group"><label>Son/Daughter of</label><input type="text" id="guardian-name" required></div>
+
+                    <div class="section-title">Address & Station</div>
+                    <div class="form-group"><label>P/S (Police Station)</label><input type="text" id="ps" value="Shahjahanpur"></div>
+                    <div class="form-group"><label>District</label><input type="text" id="district" value="Dhaka Metropolitan Police, Dhaka"></div>
+                    <div class="form-group"><label>Village/Area</label><input type="text" id="village"></div>
+                    <div class="form-group"><label>P/O</label><input type="text" id="po"></div>
+                    <div class="form-group"><label>Post Code</label><input type="text" id="post-code"></div>
+                    <div class="form-group"><label>House No.</label><input type="text" id="house"></div>
+
+                    <div class="section-title">Passport & Dates</div>
+                    <div class="form-group"><label>Passport Number</label><input type="text" id="passport-no"></div>
+                    <div class="form-group"><label>Issued At</label><input type="text" id="passport-place" value="DHAKA"></div>
+                    <div class="form-group"><label>Issue Date</label><input type="text" id="passport-date"></div>
+                    <div class="form-group"><label>Certificate Date</label><input type="text" id="cert-date" value="04-FEB-2025"></div>
+                    <div class="form-group"><label>Police Station (Header)</label><input type="text" id="station-name" value="Shahjahanpur Police Station"></div>
+                </div>
+                <div style="margin-top:20px; display:flex; gap:10px;">
+                    <button type="button" class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+                    <button type="button" class="btn btn-danger" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Init Storage
+        if (!localStorage.getItem('adminId')) localStorage.setItem('adminId', 'admin');
+        if (!localStorage.getItem('adminPass')) localStorage.setItem('adminPass', 'police123');
+        let profiles = JSON.parse(localStorage.getItem('policeProfiles')) || [];
+
+        function checkLogin() {
+            const id = document.getElementById('userid').value;
+            const pass = document.getElementById('password').value;
+            if (id === localStorage.getItem('adminId') && pass === localStorage.getItem('adminPass')) {
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('dashboard-section').style.display = 'block';
+                renderProfiles();
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        }
+
+        function saveAdminSettings() {
+            const newId = document.getElementById('new-admin-id').value;
+            const newPass = document.getElementById('new-admin-pass').value;
+            if (newId) localStorage.setItem('adminId', newId);
+            if (newPass) localStorage.setItem('adminPass', newPass);
+            document.getElementById('settings-msg').style.display = 'block';
+            setTimeout(() => document.getElementById('settings-msg').style.display = 'none', 3000);
+        }
+
+        function switchTab(tab) {
+            document.getElementById('profiles-tab').style.display = tab === 'profiles' ? 'block' : 'none';
+            document.getElementById('settings-tab').style.display = tab === 'settings' ? 'block' : 'none';
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.innerText.toLowerCase().includes(tab)));
+        }
+
+        function generateToken() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let token = '';
+            for (let i = 0; i < 7; i++) token += chars.charAt(Math.floor(Math.random() * chars.length));
+            return token;
+        }
+
+        function openModal(mode, index = null) {
+            document.getElementById('profile-modal').style.display = 'block';
+            document.getElementById('profile-form').reset();
+            document.getElementById('modal-title').innerText = mode === 'add' ? 'Create New Profile' : 'Edit Profile';
+
+            if (mode === 'add') {
+                document.getElementById('edit-index').value = "";
+                document.getElementById('ref-no').value = generateToken();
+            } else {
+                const p = profiles[index];
+                document.getElementById('edit-index').value = index;
+                document.getElementById('profile-user-id').value = p.userId;
+                document.getElementById('ref-no').value = p.refNo;
+                document.getElementById('full-name').value = p.fullName;
+                document.getElementById('guardian-name').value = p.guardianName;
+                document.getElementById('ps').value = p.ps;
+                document.getElementById('district').value = p.district;
+                document.getElementById('village').value = p.village;
+                document.getElementById('po').value = p.po;
+                document.getElementById('post-code').value = p.postCode;
+                document.getElementById('house').value = p.house;
+                document.getElementById('passport-no').value = p.passportNo;
+                document.getElementById('passport-place').value = p.passportPlace;
+                document.getElementById('passport-date').value = p.passportDate;
+                document.getElementById('cert-date').value = p.certDate;
+                document.getElementById('station-name').value = p.stationName;
+            }
+        }
+
+        function closeModal() { document.getElementById('profile-modal').style.display = 'none'; }
+
+        function saveProfile() {
+            const index = document.getElementById('edit-index').value;
+            const profile = {
+                userId: document.getElementById('profile-user-id').value,
+                refNo: document.getElementById('ref-no').value,
+                fullName: document.getElementById('full-name').value,
+                guardianName: document.getElementById('guardian-name').value,
+                ps: document.getElementById('ps').value,
+                district: document.getElementById('district').value,
+                village: document.getElementById('village').value,
+                po: document.getElementById('po').value,
+                postCode: document.getElementById('post-code').value,
+                house: document.getElementById('house').value,
+                passportNo: document.getElementById('passport-no').value,
+                passportPlace: document.getElementById('passport-place').value,
+                passportDate: document.getElementById('passport-date').value,
+                certDate: document.getElementById('cert-date').value,
+                stationName: document.getElementById('station-name').value
+            };
+
+            if (index === "") profiles.push(profile);
+            else profiles[index] = profile;
+
+            localStorage.setItem('policeProfiles', JSON.stringify(profiles));
+            closeModal();
+            renderProfiles();
+        }
+
+        function deleteProfile(index) {
+            if (confirm('Delete this profile?')) {
+                profiles.splice(index, 1);
+                localStorage.setItem('policeProfiles', JSON.stringify(profiles));
+                renderProfiles();
+            }
+        }
+
+        function logout() { location.reload(); }
+
+        function renderProfiles() {
+            const list = document.getElementById('profile-list');
+            list.innerHTML = '';
+            const domain = window.location.origin + window.location.pathname.replace('admin.html', '');
+
+            profiles.forEach((p, index) => {
+                const targetUrl = `${domain}f?p=500:50:::NO::P50_TOKEN_ID:${p.refNo}`;
+                list.innerHTML += `
+                    <tr>
+                        <td>${p.userId}</td>
+                        <td><strong>${p.refNo}</strong></td>
+                        <td>${p.fullName}</td>
+                        <td>
+                            <button class="btn btn-edit" style="padding:5px 10px;" onclick="openModal('edit', ${index})">Edit</button>
+                            <button class="btn btn-danger" style="padding:5px 10px;" onclick="deleteProfile(${index})">Del</button>
+                            <a href="index.html?token=${p.refNo}" target="_blank" class="btn btn-primary" style="text-decoration:none; display:inline-block; font-size:12px; padding:5px 10px;">View</a>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
